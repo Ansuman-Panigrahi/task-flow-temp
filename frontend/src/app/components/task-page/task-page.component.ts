@@ -190,7 +190,7 @@ const VIEW_META: Record<NavView, ViewMeta> = {
 export class TaskPageComponent {
   readonly todoService = inject(TodoService);
 
-  readonly activeView = input.required<NavView>();
+  readonly activeView = input<NavView>('all');
 
   readonly statusFilter = signal<StatusFilter>('all');
   readonly formOpen = signal<boolean>(false);

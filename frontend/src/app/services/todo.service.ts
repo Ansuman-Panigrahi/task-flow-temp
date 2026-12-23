@@ -1,5 +1,19 @@
-import { Injectable, computed, signal } from '@angular/core';
-import { Todo, TodoDraft } from '../models/todo.model';
+import { HttpClient } from '@angular/common/http';
+import { Injectable, computed, inject, signal } from '@angular/core';
+import { environment } from '../environments/environment';
+import { PageResponse } from '../models/auth.model';
+import { Priority, Todo, TodoDraft } from '../models/todo.model';
+
+interface ApiTask {
+  id: string;
+  title: string;
+  description?: string;
+  completed: boolean;
+  priority: 'LOW' | 'MEDIUM' | 'HIGH';
+  dueDate?: string;
+  createdAt: string;
+  updatedAt: string;
+}
 
 function formatLocalDate(date: Date): string {
   const year = date.getFullYear();
@@ -14,143 +28,123 @@ function offsetDate(days: number): string {
   return formatLocalDate(d);
 }
 
-const INITIAL_TODOS: Todo[] = [
-  {
-    id: '1',
-    title: 'Finalize Q1 personal budget review',
-    description: 'Check recurring subscriptions and transfer monthly savings.',
-    priority: 'High',
-    dueDate: offsetDate(-2),
-    completed: false,
-    createdAt: new Date(Date.now() - 1000 * 60 * 60 * 72).toISOString(),
-  },
-  {
-    id: '2',
-    title: 'Review product roadmap notes',
-    description: 'Highlight top three priorities before the weekly planning call.',
-    priority: 'High',
-    dueDate: offsetDate(0),
-    completed: false,
-    createdAt: new Date(Date.now() - 1000 * 60 * 60 * 24).toISOString(),
-  },
-  {
-    id: '3',
-    title: 'Pick up groceries for the week',
-    description: 'Fresh vegetables, oats, Greek yogurt, coffee beans, and olive oil.',
-    priority: 'Medium',
-    dueDate: offsetDate(0),
-    completed: false,
-    createdAt: new Date(Date.now() - 1000 * 60 * 60 * 12).toISOString(),
-  },
-  {
-    id: '4',
-    title: 'Book dental checkup appointment',
-    description: 'Call the clinic before 5 PM to grab a morning slot.',
-    priority: 'Low',
-    dueDate: offsetDate(2),
-    completed: false,
-    createdAt: new Date(Date.now() - 1000 * 60 * 60 * 10).toISOString(),
-  },
-  {
-    id: '5',
-    title: 'Prepare slides for Friday demo',
-    description: 'Add screenshots of the new TaskFlow UI and keep it under 8 slides.',
-    priority: 'High',
-    dueDate: offsetDate(3),
-    completed: false,
-    createdAt: new Date(Date.now() - 1000 * 60 * 60 * 8).toISOString(),
-  },
-  {
-    id: '6',
-    title: 'Water balcony plants',
-    description: 'Check soil moisture for the monstera and basil.',
-    priority: 'Low',
-    dueDate: offsetDate(1),
-    completed: false,
-    createdAt: new Date(Date.now() - 1000 * 60 * 60 * 5).toISOString(),
-  },
-  {
-    id: '7',
-    title: 'Backup laptop photos to cloud drive',
-    description: 'Organize December folder and verify sync finished.',
-    priority: 'Medium',
-    dueDate: offsetDate(-1),
-    completed: true,
-    createdAt: new Date(Date.now() - 1000 * 60 * 60 * 48).toISOString(),
-  },
-  {
-    id: '8',
-    title: 'Send thank-you note to Mentor',
-    priority: 'Low',
-    dueDate: offsetDate(0),
-    completed: true,
-    createdAt: new Date(Date.now() - 1000 * 60 * 60 * 20).toISOString(),
-  },
-];
+function fromApiPriority(p: 'LOW' | 'MEDIUM' | 'HIGH'): Priority {
+  if (p === 'HIGH') return 'High';
+  if (p === 'LOW') return 'Low';
+  return 'Medium';
+}
 
-/**
- * In-memory task store structured so methods can later be swapped
- * for Angular HttpClient calls against the Spring Boot backend.
- */
+function toApiPriority(p: Priority): 'LOW' | 'MEDIUM' | 'HIGH' {
+  return p.toUpperCase() as 'LOW' | 'MEDIUM' | 'HIGH';
+}
+
+function mapApiTask(task: ApiTask): Todo {
+  return {
+    id: task.id,
+    title: task.title,
+    description: task.description,
+    priority: fromApiPriority(task.priority),
+    dueDate: task.dueDate ?? '',
+    completed: task.completed,
+    createdAt: task.createdAt,
+  };
+}
+
 @Injectable({ providedIn: 'root' })
 export class TodoService {
-  private readonly _todos = signal<Todo[]>(INITIAL_TODOS);
+  private readonly http = inject(HttpClient);
+  private readonly baseUrl = `${environment.apiUrl}/tasks`;
+
+  private readonly _todos = signal<Todo[]>([]);
+  private readonly _loading = signal<boolean>(false);
+  private readonly _error = signal<string | null>(null);
 
   readonly todos = this._todos.asReadonly();
+  readonly loading = this._loading.asReadonly();
+  readonly error = this._error.asReadonly();
   readonly todayIso = formatLocalDate(new Date());
 
   readonly totalCount = computed(() => this._todos().length);
   readonly completedCount = computed(() => this._todos().filter((t) => t.completed).length);
   readonly pendingCount = computed(() => this._todos().filter((t) => !t.completed).length);
   readonly overdueCount = computed(
-    () => this._todos().filter((t) => !t.completed && t.dueDate < this.todayIso).length,
+    () => this._todos().filter((t) => !t.completed && Boolean(t.dueDate) && t.dueDate < this.todayIso).length,
   );
-
   readonly todayCount = computed(
     () => this._todos().filter((t) => !t.completed && t.dueDate === this.todayIso).length,
   );
-
   readonly upcomingCount = computed(
-    () => this._todos().filter((t) => !t.completed && t.dueDate > this.todayIso).length,
+    () => this._todos().filter((t) => !t.completed && Boolean(t.dueDate) && t.dueDate > this.todayIso).length,
   );
 
+  loadTodos(): void {
+    this._loading.set(true);
+    this._error.set(null);
+
+    this.http
+      .get<PageResponse<ApiTask>>(`${this.baseUrl}?size=200`, { withCredentials: true })
+      .subscribe({
+        next: (page) => {
+          this._todos.set(page.content.map(mapApiTask));
+          this._loading.set(false);
+        },
+        error: () => {
+          this._error.set('Could not load tasks from the server.');
+          this._loading.set(false);
+        },
+      });
+  }
+
   addTodo(draft: TodoDraft): void {
-    const newTodo: Todo = {
-      id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
+    this._error.set(null);
+    const body = {
       title: draft.title.trim(),
-      description: draft.description?.trim() || undefined,
-      priority: draft.priority,
-      dueDate: draft.dueDate,
-      completed: false,
-      createdAt: new Date().toISOString(),
+      description: draft.description?.trim() || null,
+      priority: toApiPriority(draft.priority),
+      dueDate: draft.dueDate || null,
     };
-    this._todos.update((list) => [newTodo, ...list]);
+
+    this.http.post<ApiTask>(this.baseUrl, body, { withCredentials: true }).subscribe({
+      next: (created) => this._todos.update((list) => [mapApiTask(created), ...list]),
+      error: () => this._error.set('Failed to create task. Please try again.'),
+    });
   }
 
   updateTodo(id: string, draft: TodoDraft): void {
-    this._todos.update((list) =>
-      list.map((todo) =>
-        todo.id === id
-          ? {
-              ...todo,
-              title: draft.title.trim(),
-              description: draft.description?.trim() || undefined,
-              priority: draft.priority,
-              dueDate: draft.dueDate,
-            }
-          : todo,
-      ),
-    );
+    this._error.set(null);
+    const existing = this._todos().find((t) => t.id === id);
+    const body = {
+      title: draft.title.trim(),
+      description: draft.description?.trim() || null,
+      priority: toApiPriority(draft.priority),
+      dueDate: draft.dueDate || null,
+      completed: existing?.completed ?? false,
+    };
+
+    this.http.put<ApiTask>(`${this.baseUrl}/${id}`, body, { withCredentials: true }).subscribe({
+      next: (updated) =>
+        this._todos.update((list) => list.map((t) => (t.id === id ? mapApiTask(updated) : t))),
+      error: () => this._error.set('Failed to update task.'),
+    });
   }
 
   deleteTodo(id: string): void {
-    this._todos.update((list) => list.filter((todo) => todo.id !== id));
+    this._error.set(null);
+    this.http.delete<void>(`${this.baseUrl}/${id}`, { withCredentials: true }).subscribe({
+      next: () => this._todos.update((list) => list.filter((t) => t.id !== id)),
+      error: () => this._error.set('Failed to delete task.'),
+    });
   }
 
   toggleComplete(id: string): void {
-    this._todos.update((list) =>
-      list.map((todo) => (todo.id === id ? { ...todo, completed: !todo.completed } : todo)),
-    );
+    this._error.set(null);
+    this.http
+      .patch<ApiTask>(`${this.baseUrl}/${id}/complete`, {}, { withCredentials: true })
+      .subscribe({
+        next: (updated) =>
+          this._todos.update((list) => list.map((t) => (t.id === id ? mapApiTask(updated) : t))),
+        error: () => this._error.set('Failed to update task status.'),
+      });
   }
 
   isOverdue(todo: Todo): boolean {
@@ -160,12 +154,8 @@ export class TodoService {
   formatDisplayDate(isoDate: string): string {
     if (!isoDate) return '';
     if (isoDate === this.todayIso) return 'Today';
-
-    const tomorrow = offsetDate(1);
-    if (isoDate === tomorrow) return 'Tomorrow';
-
-    const yesterday = offsetDate(-1);
-    if (isoDate === yesterday) return 'Yesterday';
+    if (isoDate === offsetDate(1)) return 'Tomorrow';
+    if (isoDate === offsetDate(-1)) return 'Yesterday';
 
     const [year, month, day] = isoDate.split('-').map(Number);
     const date = new Date(year, month - 1, day);

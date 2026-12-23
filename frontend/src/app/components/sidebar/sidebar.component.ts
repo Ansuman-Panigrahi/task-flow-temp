@@ -1,16 +1,19 @@
 import { Component, input, output } from '@angular/core';
-import { NavView } from '../../models/todo.model';
+import { RouterLink, RouterLinkActive } from '@angular/router';
+import { AuthUser } from '../../models/auth.model';
 
 export interface NavItem {
-  id: NavView;
+  id: string;
   label: string;
   icon: string;
-  count: number;
+  route: string;
+  count?: number;
 }
 
 @Component({
   selector: 'app-sidebar',
   standalone: true,
+  imports: [RouterLink, RouterLinkActive],
   template: `
     @if (mobileOpen()) {
       <div class="tf-backdrop d-md-none" (click)="closeMobile.emit()" aria-hidden="true"></div>
@@ -40,42 +43,81 @@ export interface NavItem {
           </button>
         </div>
 
-        <!-- Navigation -->
+        <!-- Workspace Navigation -->
         <nav class="mt-3">
-          <div class="tf-nav-label">Workspace</div>
+          <div class="tf-nav-label">{{ sectionLabel() }}</div>
           <ul class="list-unstyled d-flex flex-column gap-1 mb-0">
             @for (item of items(); track item.id) {
               <li>
-                <button
-                  type="button"
-                  class="tf-nav-item w-100 d-flex align-items-center justify-content-between"
-                  [class.active]="activeView() === item.id"
-                  (click)="onSelect(item.id)"
-                  [attr.aria-current]="activeView() === item.id ? 'page' : null"
+                <a
+                  class="tf-nav-item w-100 d-flex align-items-center justify-content-between text-decoration-none"
+                  [routerLink]="item.route"
+                  routerLinkActive="active"
+                  (click)="closeMobile.emit()"
                 >
                   <span class="d-flex align-items-center gap-2">
                     <i class="bi" [class]="item.icon"></i>
                     <span>{{ item.label }}</span>
                   </span>
-                  <span class="tf-count" [class.active]="activeView() === item.id">
-                    {{ item.count }}
-                  </span>
-                </button>
+                  @if (item.count !== undefined) {
+                    <span class="tf-count">{{ item.count }}</span>
+                  }
+                </a>
               </li>
             }
           </ul>
+
+          @if (secondaryLink()) {
+            <div class="tf-nav-label mt-4">{{ secondaryLabel() }}</div>
+            <ul class="list-unstyled mb-0">
+              <li>
+                <a
+                  class="tf-nav-item w-100 d-flex align-items-center gap-2 text-decoration-none"
+                  [routerLink]="secondaryLink()!.route"
+                  (click)="closeMobile.emit()"
+                >
+                  <i class="bi" [class]="secondaryLink()!.icon"></i>
+                  <span>{{ secondaryLink()!.label }}</span>
+                </a>
+              </li>
+            </ul>
+          }
         </nav>
       </div>
 
       <!-- Profile footer -->
-      <div class="tf-profile d-flex align-items-center gap-2">
-        <div class="tf-avatar d-flex align-items-center justify-content-center" aria-hidden="true">
-          <i class="bi bi-person"></i>
+      <div class="tf-profile">
+        <div class="d-flex align-items-center gap-2 mb-2">
+          @if (user()?.picture) {
+            <img
+              [src]="user()!.picture"
+              [alt]="user()!.name"
+              class="tf-avatar-img"
+              referrerpolicy="no-referrer"
+            />
+          } @else {
+            <div class="tf-avatar d-flex align-items-center justify-content-center" aria-hidden="true">
+              <i class="bi bi-person"></i>
+            </div>
+          }
+          <div class="min-w-0 flex-grow-1">
+            <div class="d-flex align-items-center gap-1">
+              <div class="tf-profile-name text-truncate">{{ user()?.name || 'My Account' }}</div>
+              @if (user()?.role === 'ADMIN') {
+                <span class="tf-role-badge">ADMIN</span>
+              }
+            </div>
+            <div class="tf-profile-sub text-truncate">{{ user()?.email || 'Personal Workspace' }}</div>
+          </div>
         </div>
-        <div class="min-w-0">
-          <div class="tf-profile-name text-truncate">My Account</div>
-          <div class="tf-profile-sub text-truncate">Personal Workspace</div>
-        </div>
+        <button
+          type="button"
+          class="btn btn-sm tf-signout-btn w-100 d-flex align-items-center justify-content-center gap-2"
+          (click)="logout.emit()"
+        >
+          <i class="bi bi-box-arrow-right"></i>
+          <span>Sign out</span>
+        </button>
       </div>
     </aside>
   `,
@@ -132,7 +174,6 @@ export interface NavItem {
       padding: 0.55rem 0.7rem;
       border-radius: 8px;
       transition: background-color 0.14s ease, color 0.14s ease;
-      text-align: left;
     }
 
     .tf-nav-item i {
@@ -169,20 +210,25 @@ export interface NavItem {
       text-align: right;
     }
 
-    .tf-count.active {
+    .tf-nav-item.active .tf-count {
       color: var(--tf-accent);
     }
 
     .tf-profile {
       border-top: 1px solid var(--tf-border);
-      padding: 0.9rem 0.5rem 0.15rem;
+      padding: 0.9rem 0.35rem 0.15rem;
     }
 
-    .tf-avatar {
+    .tf-avatar,
+    .tf-avatar-img {
       width: 34px;
       height: 34px;
       min-width: 34px;
       border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .tf-avatar {
       background-color: var(--tf-surface);
       border: 1px solid var(--tf-border);
       color: var(--tf-text-secondary);
@@ -190,16 +236,40 @@ export interface NavItem {
     }
 
     .tf-profile-name {
-      font-size: 0.85rem;
+      font-size: 0.83rem;
       font-weight: 600;
       color: var(--tf-text);
       line-height: 1.25;
     }
 
     .tf-profile-sub {
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       color: var(--tf-text-muted);
       line-height: 1.25;
+    }
+
+    .tf-role-badge {
+      font-size: 0.62rem;
+      font-weight: 700;
+      color: var(--tf-accent);
+      background-color: var(--tf-accent-soft);
+      padding: 0.1rem 0.35rem;
+      border-radius: 4px;
+      letter-spacing: 0.03em;
+    }
+
+    .tf-signout-btn {
+      background-color: var(--tf-surface);
+      border: 1px solid var(--tf-border);
+      color: var(--tf-text-secondary);
+      font-size: 0.78rem;
+      font-weight: 500;
+      border-radius: 8px;
+    }
+
+    .tf-signout-btn:hover {
+      background-color: #efede8;
+      color: var(--tf-text);
     }
 
     @media (max-width: 991.98px) {
@@ -230,14 +300,12 @@ export interface NavItem {
 })
 export class SidebarComponent {
   readonly items = input.required<NavItem[]>();
-  readonly activeView = input.required<NavView>();
+  readonly sectionLabel = input<string>('Workspace');
+  readonly secondaryLabel = input<string>('Switch');
+  readonly secondaryLink = input<{ label: string; icon: string; route: string } | null>(null);
+  readonly user = input<AuthUser | null>(null);
   readonly mobileOpen = input<boolean>(false);
 
-  readonly selectView = output<NavView>();
   readonly closeMobile = output<void>();
-
-  onSelect(view: NavView): void {
-    this.selectView.emit(view);
-    this.closeMobile.emit();
-  }
+  readonly logout = output<void>();
 }
