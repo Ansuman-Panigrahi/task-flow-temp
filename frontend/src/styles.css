@@ -1,0 +1,208 @@
+:root {
+  --tf-bg: #f7f7f5;
+  --tf-sidebar-bg: #f1f0ec;
+  --tf-surface: #ffffff;
+  --tf-border: #e6e4de;
+  --tf-border-strong: #d5d2ca;
+  --tf-text: #1e2430;
+  --tf-text-secondary: #5f6776;
+  --tf-text-muted: #8a92a1;
+  --tf-accent: #4f46e5;
+  --tf-accent-hover: #4338ca;
+  --tf-accent-soft: #eef2ff;
+  --tf-high: #dc2626;
+  --tf-high-soft: #fef2f2;
+  --tf-medium: #d97706;
+  --tf-medium-soft: #fffbeb;
+  --tf-low: #059669;
+  --tf-low-soft: #ecfdf5;
+  --tf-radius-sm: 8px;
+  --tf-radius-md: 12px;
+  --tf-radius-lg: 16px;
+  --tf-shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.04);
+  --tf-shadow-md: 0 4px 12px rgba(16, 24, 40, 0.06);
+  --tf-sidebar-width: 256px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background-color: var(--tf-bg);
+  color: var(--tf-text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.tf-shell {
+  display: flex;
+  min-height: 100vh;
+  background-color: var(--tf-bg);
+}
+
+/* Primary accent button */
+.btn-tf-primary {
+  background-color: var(--tf-accent);
+  border-color: var(--tf-accent);
+  color: #fff;
+  font-weight: 500;
+  border-radius: var(--tf-radius-sm);
+  padding: 0.5rem 0.95rem;
+  font-size: 0.875rem;
+  box-shadow: 0 1px 2px rgba(79, 70, 229, 0.2);
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+
+.btn-tf-primary:hover,
+.btn-tf-primary:focus-visible {
+  background-color: var(--tf-accent-hover);
+  border-color: var(--tf-accent-hover);
+  color: #fff;
+}
+
+.btn-tf-primary:active {
+  transform: translateY(1px);
+}
+
+.btn-tf-ghost {
+  background-color: transparent;
+  border: 1px solid var(--tf-border);
+  color: var(--tf-text-secondary);
+  font-weight: 500;
+  border-radius: var(--tf-radius-sm);
+  padding: 0.5rem 0.95rem;
+  font-size: 0.875rem;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-tf-ghost:hover {
+  background-color: #f3f2ee;
+  border-color: var(--tf-border-strong);
+  color: var(--tf-text);
+}
+
+/* Form controls */
+.tf-input {
+  border-color: var(--tf-border);
+  border-radius: var(--tf-radius-sm);
+  font-size: 0.875rem;
+  color: var(--tf-text);
+  background-color: #fafaf9;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.tf-input:focus {
+  background-color: #fff;
+  border-color: var(--tf-accent);
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+}
+
+.tf-input.is-invalid {
+  border-color: var(--tf-high);
+}
+
+.tf-input.is-invalid:focus {
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
+}
+
+/* Priority badges */
+.tf-priority {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  letter-spacing: 0.01em;
+}
+
+.tf-priority-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+.tf-priority-high {
+  color: var(--tf-high);
+  background-color: var(--tf-high-soft);
+}
+.tf-priority-high .tf-priority-dot {
+  background-color: var(--tf-high);
+}
+
+.tf-priority-medium {
+  color: var(--tf-medium);
+  background-color: var(--tf-medium-soft);
+}
+.tf-priority-medium .tf-priority-dot {
+  background-color: var(--tf-medium);
+}
+
+.tf-priority-low {
+  color: var(--tf-low);
+  background-color: var(--tf-low-soft);
+}
+.tf-priority-low .tf-priority-dot {
+  background-color: var(--tf-low);
+}
+
+/* Custom circular checkbox */
+.tf-check {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 20px;
+  height: 20px;
+  min-width: 20px;
+  border: 1.75px solid #c6c3ba;
+  border-radius: 50%;
+  background-color: #fff;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+  margin-top: 2px;
+}
+
+.tf-check:hover {
+  border-color: var(--tf-accent);
+  background-color: var(--tf-accent-soft);
+}
+
+.tf-check:checked {
+  background-color: var(--tf-accent);
+  border-color: var(--tf-accent);
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23ffffff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpath d='M3.5 8.5L6.5 11.5L12.5 4.5'/%3e%3c/svg%3e");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 12px 12px;
+}
+
+.tf-check:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2);
+}
+
+/* Subtle surface card */
+.tf-card {
+  background-color: var(--tf-surface);
+  border: 1px solid var(--tf-border);
+  border-radius: var(--tf-radius-md);
+  box-shadow: var(--tf-shadow-sm);
+}
+
+/* Mobile backdrop */
+.tf-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(17, 24, 39, 0.28);
+  z-index: 1030;
+  backdrop-filter: blur(1px);
+}

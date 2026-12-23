@@ -1,0 +1,29 @@
+.tf-mobile-bar {
+  background-color: var(--tf-surface);
+  border-bottom: 1px solid var(--tf-border);
+  position: sticky;
+  top: 0;
+  z-index: 1020;
+}
+
+.tf-menu-btn {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid var(--tf-border);
+  border-radius: 8px;
+  color: var(--tf-text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--tf-surface);
+}
+
+.tf-mobile-logo {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  background-color: var(--tf-accent);
+  color: #fff;
+  font-size: 0.85rem;
+}
