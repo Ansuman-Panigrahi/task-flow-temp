@@ -1,5 +1,5 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { RouterLink, RouterOutlet } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 import { TodoService } from '../../services/todo.service';
 import { AiAssistantComponent } from '../ai/ai-assistant.component';
@@ -8,7 +8,7 @@ import { NavItem, SidebarComponent } from '../sidebar/sidebar.component';
 @Component({
   selector: 'app-user-shell',
   standalone: true,
-  imports: [RouterOutlet, SidebarComponent, AiAssistantComponent],
+  imports: [RouterOutlet, RouterLink, SidebarComponent, AiAssistantComponent],
   template: `
     <div class="tf-shell">
       <app-sidebar
@@ -23,6 +23,19 @@ import { NavItem, SidebarComponent } from '../sidebar/sidebar.component';
       />
 
       <main class="flex-grow-1 min-w-0">
+        @if (authService.isAdmin()) {
+          <div class="tf-admin-banner d-flex flex-wrap align-items-center justify-content-between gap-2 px-3 px-sm-4 py-2">
+            <div class="d-flex align-items-center gap-2 small">
+              <i class="bi bi-shield-check"></i>
+              <span>You are viewing your personal tasks as an <strong>Admin</strong>.</span>
+            </div>
+            <a routerLink="/admin/overview" class="btn btn-sm tf-admin-return-btn d-inline-flex align-items-center gap-1">
+              <i class="bi bi-arrow-left"></i>
+              <span>Back to Admin Console</span>
+            </a>
+          </div>
+        }
+
         <div class="tf-mobile-bar d-md-none d-flex align-items-center justify-content-between px-3 py-2">
           <button
             type="button"
@@ -48,6 +61,28 @@ import { NavItem, SidebarComponent } from '../sidebar/sidebar.component';
     </div>
   `,
   styles: `
+    .tf-admin-banner {
+      background-color: var(--tf-accent-soft);
+      border-bottom: 1px solid #c7d2fe;
+      color: var(--tf-accent);
+    }
+
+    .tf-admin-return-btn {
+      background-color: #fff;
+      border: 1px solid #c7d2fe;
+      color: var(--tf-accent);
+      font-weight: 600;
+      font-size: 0.78rem;
+      border-radius: 7px;
+      padding: 0.28rem 0.7rem;
+    }
+
+    .tf-admin-return-btn:hover {
+      background-color: var(--tf-accent);
+      border-color: var(--tf-accent);
+      color: #fff;
+    }
+
     .tf-mobile-bar {
       background-color: var(--tf-surface);
       border-bottom: 1px solid var(--tf-border);

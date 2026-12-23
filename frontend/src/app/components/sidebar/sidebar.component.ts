@@ -72,12 +72,15 @@ export interface NavItem {
             <ul class="list-unstyled mb-0">
               <li>
                 <a
-                  class="tf-nav-item w-100 d-flex align-items-center gap-2 text-decoration-none"
+                  class="tf-nav-item tf-nav-switch w-100 d-flex align-items-center justify-content-between gap-2 text-decoration-none"
                   [routerLink]="secondaryLink()!.route"
                   (click)="closeMobile.emit()"
                 >
-                  <i class="bi" [class]="secondaryLink()!.icon"></i>
-                  <span>{{ secondaryLink()!.label }}</span>
+                  <span class="d-flex align-items-center gap-2">
+                    <i class="bi" [class]="secondaryLink()!.icon"></i>
+                    <span>{{ secondaryLink()!.label }}</span>
+                  </span>
+                  <i class="bi bi-arrow-right-short fs-5 lh-1"></i>
                 </a>
               </li>
             </ul>
@@ -200,6 +203,27 @@ export interface NavItem {
 
     .tf-nav-item.active i {
       color: var(--tf-accent);
+    }
+
+    .tf-nav-switch {
+      background-color: var(--tf-accent-soft);
+      border: 1px solid #c7d2fe;
+      color: var(--tf-accent);
+      font-weight: 600;
+    }
+
+    .tf-nav-switch i {
+      color: var(--tf-accent);
+    }
+
+    .tf-nav-switch:hover {
+      background-color: var(--tf-accent);
+      border-color: var(--tf-accent);
+      color: #fff;
+    }
+
+    .tf-nav-switch:hover i {
+      color: #fff;
     }
 
     .tf-count {
