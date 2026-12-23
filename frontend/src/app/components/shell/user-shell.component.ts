@@ -2,12 +2,13 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 import { TodoService } from '../../services/todo.service';
+import { AiAssistantComponent } from '../ai/ai-assistant.component';
 import { NavItem, SidebarComponent } from '../sidebar/sidebar.component';
 
 @Component({
   selector: 'app-user-shell',
   standalone: true,
-  imports: [RouterOutlet, SidebarComponent],
+  imports: [RouterOutlet, SidebarComponent, AiAssistantComponent],
   template: `
     <div class="tf-shell">
       <app-sidebar
@@ -42,6 +43,8 @@ import { NavItem, SidebarComponent } from '../sidebar/sidebar.component';
 
         <router-outlet />
       </main>
+
+      <app-ai-assistant />
     </div>
   `,
   styles: `
