@@ -4,7 +4,6 @@ import { AdminShellComponent } from './components/admin/admin-shell.component';
 import { AdminTasksComponent } from './components/admin/admin-tasks.component';
 import { AdminUsersComponent } from './components/admin/admin-users.component';
 import { LoginComponent } from './components/auth/login.component';
-import { OAuthCallbackComponent } from './components/auth/oauth-callback.component';
 import { UnauthorizedComponent } from './components/auth/unauthorized.component';
 import { UserShellComponent } from './components/shell/user-shell.component';
 import { TaskPageComponent } from './components/task-page/task-page.component';
@@ -12,7 +11,6 @@ import { adminGuard, authGuard } from './guards/auth.guard';
 
 export const routes: Routes = [
   { path: 'login', component: LoginComponent },
-  { path: 'oauth2/callback', component: OAuthCallbackComponent },
   { path: 'unauthorized', component: UnauthorizedComponent },
   {
     path: 'app',

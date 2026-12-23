@@ -1,0 +1,3 @@
+-- Add password_hash column to support self-hosted LOCAL authentication
+ALTER TABLE users
+    ADD COLUMN password_hash VARCHAR(255) NULL AFTER email;

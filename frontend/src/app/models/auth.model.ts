@@ -5,7 +5,7 @@ export interface AuthUser {
   name: string;
   email: string;
   picture?: string;
-  provider: 'GOOGLE';
+  provider: 'LOCAL';
   role: UserRole;
   createdAt: string;
 }

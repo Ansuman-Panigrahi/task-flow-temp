@@ -36,8 +36,34 @@ export class AuthService {
     );
   }
 
-  loginWithGoogle(): void {
-    window.location.href = environment.oauth2GoogleUrl;
+  login(email: string, password: string): Observable<AuthUser> {
+    return this.http
+      .post<AuthUser>(
+        `${environment.apiUrl}/auth/login`,
+        { email, password },
+        { withCredentials: true },
+      )
+      .pipe(
+        tap((user) => {
+          this._user.set(user);
+          this._checked.set(true);
+        }),
+      );
+  }
+
+  register(name: string, email: string, password: string): Observable<AuthUser> {
+    return this.http
+      .post<AuthUser>(
+        `${environment.apiUrl}/auth/register`,
+        { name, email, password },
+        { withCredentials: true },
+      )
+      .pipe(
+        tap((user) => {
+          this._user.set(user);
+          this._checked.set(true);
+        }),
+      );
   }
 
   logout(): void {

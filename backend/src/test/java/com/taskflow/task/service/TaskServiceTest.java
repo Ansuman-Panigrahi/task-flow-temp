@@ -49,7 +49,7 @@ class TaskServiceTest {
                 .id(userId)
                 .name("Test User")
                 .email("user@example.com")
-                .provider(AuthProvider.GOOGLE)
+                .provider(AuthProvider.LOCAL)
                 .providerId("google-123")
                 .role(Role.USER)
                 .build();
